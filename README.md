@@ -239,3 +239,17 @@ grokking threshold. Spectral terminology is informed by
 [2604.13123](https://arxiv.org/abs/2604.13123) and
 [2603.29262](https://arxiv.org/abs/2603.29262); persistence-lifetime entropy follows
 the [persistent entropy literature](https://arxiv.org/abs/1605.02885).
+## Algebraic structure measurements
+
+The observational checkpoint extension measures equivalence-class geometry,
+held-out algebraic probes, spectra, and actual-weight intertwining, with random
+representation and separately trained task controls. See
+[the mathematical guide and diagnostic commands](research/ALGEBRAIC_STRUCTURE.md).
+Existing training and topology workflows are unchanged.
+
+## Temporal Fourier analysis
+
+Optional offline checkpoint analysis measures fixed-basis embedding, activation,
+and logit spectra, temporal changes, arithmetic alignment, and reconstructed
+representation topology. See [the methods and experiment launch guide](research/TEMPORAL_FOURIER.md)
+for a p=7 pilot, multi-seed runs, controls, and cluster commands (`run_fourier.slurm`).
