@@ -115,6 +115,55 @@ Checkpoint globs must remain quoted so the Python CLI expands them consistently.
 
 ## Primary multi-seed study
 
+### Four moduli by five seeds on Slurm
+
+From the repository root on the cluster, submit all 20 experiments with:
+
+```bash
+sbatch run_fourier_sweep.slurm
+```
+
+Defaults are moduli **31, 53, 79, 113** and model seeds **42, 43, 44, 45, 46**.
+The array runs at most four jobs concurrently, each requesting one GPU, 64 GiB
+RAM and 48 hours. Each task runs 40,000 full-batch updates with checkpoint and
+evaluation cadence 50, then Fourier with logits/activation controls, topology,
+algebra, and a per-run report. Model dimensions, optimizer and split seed are
+fixed across the grid. Training split size changes with p²; equal update budgets
+do not imply equal example counts or wall times. No task controls or expensive
+Fourier reconstruction topology are launched by this sweep.
+
+```bash
+# Preview all 20 modulus/seed mappings without submitting anything:
+bash run_fourier_sweep.slurm --dry-run
+# Choose different values (exactly four distinct moduli and five distinct seeds):
+MODULI='17 31 59 113' SEEDS='10 20 30 40 50' sbatch run_fourier_sweep.slurm
+# Limit to two concurrent runs:
+sbatch --array=0-19%2 run_fourier_sweep.slurm
+# Monitor your jobs:
+squeue -u "$USER"
+```
+
+Results are isolated under
+`outputs/fourier_sweep_ARRAYJOBID/pMODULUS/seedSEED/`, with `train/`, `fourier/`,
+`topology/`, `algebra/`, `report/`, and `sweep.txt` recording the grid selection.
+Logs are `fourier_sweep_ARRAYJOBID_TASKID.out` and `.err` in the submission
+directory. Each modulus gets task indices 0–4, 5–9, 10–14, or 15–19 respectively;
+the index within each group chooses the seed. GPU training and subsequent CPU
+analysis share the same allocation, so dense analysis may exceed the time limit.
+Estimate disk before submitting, for example
+`python -m grokking.study estimate --modulus 113`, and sum estimates for all four
+moduli times five seeds. Once all jobs finish, combine the runs with:
+
+```bash
+# Replace 12345 with the array job ID printed by sbatch.
+python -m grokking.fourier_report --runs outputs/fourier_sweep_12345/p*/seed* --output-dir outputs/fourier_sweep_12345/comparison
+```
+
+The report keeps uncertainty groups separate for each modulus. A failed task
+does not delete or overwrite completed runs. For an incomplete run, use the
+trainer's documented resume command with its exact saved configuration; blindly
+resubmitting into a populated output directory is rejected.
+
 First inspect storage estimates. Default p=113, d=128/512, 40,000 steps and cadence
 50 produce 801 checkpoints, so provision disk using `study estimate` before training.
 The default train split is .3 and fixed across model seeds. Use at least five

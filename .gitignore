@@ -12,5 +12,6 @@ data/tinystories/
 !run_experiment01.slurm
 !run_algebra.slurm
 !run_fourier.slurm
+!run_fourier_sweep.slurm
 .env
 .env.*

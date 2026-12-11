@@ -24,11 +24,21 @@ export OMP_NUM_THREADS=1
 export MKL_NUM_THREADS=1
 export MPLBACKEND=Agg
 export PYTHONUNBUFFERED=1
-root="outputs/fourier_${SLURM_JOB_ID}"
+modulus="${MODULUS:-113}"
+if [[ ! "$modulus" =~ ^[0-9]+$ ]] || (( modulus < 2 )); then
+    echo 'MODULUS must be an integer >= 2' >&2
+    exit 2
+fi
+probe_size=256
+if (( modulus * modulus < probe_size )); then
+    probe_size=$((modulus * modulus))
+fi
+root="${RESULT_ROOT:-outputs/fourier_${SLURM_JOB_ID}}"
 case "${1:-train}" in
   train)
     checkpoints="$root/train"
-    srun python -u -m grokking.study train --device cuda --seed "${MODEL_SEED:-42}" --output-dir "$checkpoints"
+    srun python -u -m grokking.study train --device cuda --modulus "$modulus" \
+        --probe-size "$probe_size" --seed "${MODEL_SEED:-42}" --output-dir "$checkpoints"
     ;;
   analyze)
     checkpoints="${2:?Pass a checkpoint directory}"
