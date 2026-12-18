@@ -1,5 +1,31 @@
 # Topology of Grokking
 
+## Six analysis graphs
+
+Generate diagnostic plots from saved offline exports without retraining:
+
+```powershell
+python -m grokking.analysis_graphs --topology-dir outputs/topology_pilot_analysis --fourier-dir outputs/fourier_analysis --intervention-dir outputs/experiment01_22026311/sweep --output-dir outputs/six_graphs
+```
+
+Supply any subset of the three input directories and use a fresh output directory.
+The topology input is the output of `grokking.study_analysis`; the Fourier input is
+the output of `grokking.fourier_study`; the intervention input contains the sweep's
+`results.json`. These can describe different runs and are plotted separately.
+`graphs.json` records source paths and which graphs were generated or lack data.
+Use `--representation mlp_activation` to inspect the MLP instead of the default
+`post_block_residual`, and `--split train` for training intervention results.
+
+The plots show (1) accuracy and loss, (2) raw/normalized H1 persistence alongside
+activation RMS and held-out accuracy, (3) normalized H1 Betti heatmaps, (4) covariance
+spectra at the first/middle/last checkpoints and effective rank over time,
+(5) non-DC Fourier energy by fixed conjugate orbit alongside accuracy, and
+(6) intervention dose–response curves for accuracy and loss at each checkpoint.
+Behavioral event markers use each analysis's saved thresholds. Heatmaps preserve
+irregular checkpoint spacing; invalid topology measurements appear blank.
+Fourier orbit identities are exported to CSV. Control shading shows the range
+across perturbation draws, not uncertainty across independently trained models.
+
 The controlled modular-addition topology study now has a separate entry point:
 `python -m grokking.study train`. See [methods, audit, validation, and exact commands](research/TOPOLOGY_STUDY.md).
 It uses fixed splits/probes, resumable optimizer-step checkpoints and offline raw/RMS-normalized
