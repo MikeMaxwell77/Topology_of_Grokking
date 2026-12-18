@@ -4,6 +4,8 @@ __pycache__/
 grokking_history.pkl
 *.png
 outputs/
+experimental_results*/
+experimental_results*.zip
 run_grokking.slurm
 .matplotlib
 data/simple_agreement/
